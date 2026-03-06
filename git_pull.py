@@ -3,10 +3,11 @@ import smtplib
 import socket
 import logging
 from email.message import EmailMessage
+from pathlib import Path
 
 # --- Configuration ---
 REPO_PATH   = r"\\server\share\your-repo"   # UNC path or mapped drive, e.g. Z:\repos\myrepo
-LOG_FILE    = "logs/git_pull.log"
+LOG_FILE    = Path("logs/git_pull.log")
 
 SMTP_HOST   = "smtp.gmail.com"
 SMTP_PORT   = 587
@@ -16,8 +17,7 @@ EMAIL_FROM  = "you@gmail.com"
 EMAIL_TO    = "you@gmail.com"
 # ---------------------
 
-import os
-os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
+LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
 
 _fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
 
