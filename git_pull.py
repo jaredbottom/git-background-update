@@ -1,10 +1,12 @@
 import subprocess
 import smtplib
 import socket
+import logging
 from email.message import EmailMessage
 
 # --- Configuration ---
 REPO_PATH   = r"\\server\share\your-repo"   # UNC path or mapped drive, e.g. Z:\repos\myrepo
+LOG_FILE    = "git_pull.log"
 
 SMTP_HOST   = "smtp.gmail.com"
 SMTP_PORT   = 587
@@ -13,6 +15,16 @@ SMTP_PASS   = "your_app_password"
 EMAIL_FROM  = "you@gmail.com"
 EMAIL_TO    = "you@gmail.com"
 # ---------------------
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[
+        logging.FileHandler(LOG_FILE),
+        logging.StreamHandler(),
+    ],
+)
+logger = logging.getLogger(__name__)
 
 def send_error_email(error_output):
     msg = EmailMessage()
@@ -33,11 +45,14 @@ result = subprocess.run(
     cwd=REPO_PATH
 )
 
-if result.returncode != 0:
+if result.returncode == 0:
+    logger.info("Pull successful: %s", REPO_PATH)
+else:
     error_text = (
         f"Repo: {REPO_PATH}\n"
         f"Return code: {result.returncode}\n\n"
         f"stdout:\n{result.stdout}\n"
         f"stderr:\n{result.stderr}"
     )
+    logger.error("Pull failed: %s", error_text)
     send_error_email(error_text)
