@@ -6,7 +6,7 @@ from email.message import EmailMessage
 
 # --- Configuration ---
 REPO_PATH   = r"\\server\share\your-repo"   # UNC path or mapped drive, e.g. Z:\repos\myrepo
-LOG_FILE    = "git_pull.log"
+LOG_FILE    = "logs/git_pull.log"
 
 SMTP_HOST   = "smtp.gmail.com"
 SMTP_PORT   = 587
@@ -16,15 +16,21 @@ EMAIL_FROM  = "you@gmail.com"
 EMAIL_TO    = "you@gmail.com"
 # ---------------------
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s",
-    handlers=[
-        logging.FileHandler(LOG_FILE),
-        logging.StreamHandler(),
-    ],
-)
-logger = logging.getLogger(__name__)
+import os
+os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
+
+_fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
+
+logger = logging.getLogger("git_pull")
+logger.setLevel(logging.INFO)
+
+_fh = logging.FileHandler(LOG_FILE)
+_fh.setFormatter(_fmt)
+logger.addHandler(_fh)
+
+_sh = logging.StreamHandler()
+_sh.setFormatter(_fmt)
+logger.addHandler(_sh)
 
 def send_error_email(error_output):
     msg = EmailMessage()
