@@ -4,6 +4,8 @@ import socket
 from email.message import EmailMessage
 
 # --- Configuration ---
+REPO_PATH   = r"\\server\share\your-repo"   # UNC path or mapped drive, e.g. Z:\repos\myrepo
+
 SMTP_HOST   = "smtp.gmail.com"
 SMTP_PORT   = 587
 SMTP_USER   = "you@gmail.com"
@@ -27,11 +29,13 @@ def send_error_email(error_output):
 result = subprocess.run(
     ["git", "pull"],
     capture_output=True,
-    text=True
+    text=True,
+    cwd=REPO_PATH
 )
 
 if result.returncode != 0:
     error_text = (
+        f"Repo: {REPO_PATH}\n"
         f"Return code: {result.returncode}\n\n"
         f"stdout:\n{result.stdout}\n"
         f"stderr:\n{result.stderr}"
